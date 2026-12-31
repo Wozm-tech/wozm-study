@@ -1,47 +1,53 @@
 # Foursquare Data Extraction and Import Plan
 
-**Tested:** 2026-12-31 with releases 2024-12-03 and 2025-02-06  
+**Tested:** 2026-12-31 with the current release (2026-12-17) and the one before it (2026-11-17)  
 **Scripts:** [`tools/foursquare/`](../tools/foursquare/)  
 **Related:** [coverage](foursquare-china-coverage.md) · [assessment](foursquare-data-and-api-assessment.md)
 
 ## Recommendation
 
-Create a free Places Portal account, pull only the China rows each month with DuckDB or PyIceberg, and sync them into PostgreSQL with the tested scripts here. Until then, the February 2025 copy works with no account.
+Each month, pull only the China rows from the Places Portal and sync them into PostgreSQL with the tested scripts here. The portal account and token are free, and the full cycle below has been run on real data.
 
 ## Ways to get the data
 
 | Method | Account | Newest release | Cost | Status here |
 |---|---|---|---|---|
-| **Places Portal** (Iceberg catalog) | Free sign-up and access token | December 2026 | Free | Not tested: no token |
-| **Hugging Face** [`foursquare/fsq-os-places`](https://huggingface.co/datasets/foursquare/fsq-os-places) | Free account, accept terms, approval | December 2026 | Free | Not tested: no approved account |
+| **Places Portal** (Iceberg catalog) | Free sign-up and access token | December 2026 | Free | **Tested, recommended** |
+| **Hugging Face** [`foursquare/fsq-os-places`](https://huggingface.co/datasets/foursquare/fsq-os-places) | Free account, accept terms, approval | December 2026 | Free | Not tested, not needed |
 | Snowflake Marketplace | Snowflake account | Monthly | Snowflake compute | Not needed |
-| [Source Cooperative copy by Fused](https://source.coop/fused/fsq-os-places) | None | **2025-02-06** | Free | **Tested, works** |
+| [Source Cooperative copy by Fused](https://source.coop/fused/fsq-os-places) | None | **2025-02-06** | Free | Tested. Old, but needs no account |
 | Foursquare's old public S3 bucket | None | None | – | Empty except license files |
 
-Before accepting the Hugging Face terms, note that they let Foursquare use your employer's name and logo in marketing. The Places Portal is the cleaner route, but read its terms at sign-up.
+The Hugging Face terms let Foursquare use your employer's name and logo in marketing. The portal is the cleaner route.
 
 | Tool | Fit |
 |---|---|
-| **DuckDB** | Best. One process, SQL, reads Iceberg and Parquet |
-| PyIceberg / PyArrow | Good for scripts. PyArrow was used here |
+| **PyIceberg** | Used here. Plain Python, reads the catalog directly |
+| DuckDB | Good for exploring with SQL. Used here on the extracted file |
 | Apache Spark | Unnecessary for under a million rows |
 
-## What is needed from Husam
+## Connecting
 
-1. Register at the Places Portal, linked from [Access FSQ OS Places](https://docs.foursquare.com/data-products/docs/access-fsq-os-places).
-2. Generate an access token there. The portal also shows the connection snippet with the catalog address.
-3. Save the token in the project's cloud environment settings, not in GitHub, Markdown or chat.
+1. Register at the Places Portal, linked from [Access FSQ OS Places](https://docs.foursquare.com/data-products/docs/access-fsq-os-places), and generate an access token.
+2. Put it in the environment variable `FSQ_PLACES_TOKEN`. Never write it to GitHub, Markdown or chat.
+3. Run [`extract_china_portal.py`](../tools/foursquare/extract_china_portal.py).
 
-The current release can then be extracted and every coverage table regenerated.
+| Table in catalog `places` | Rows in the current release |
+|---|---:|
+| `datasets.places_os` | 109,573,356 |
+| `datasets.categories_os` | 1,279 |
+| `datasets.deltas_os` | 3,467,061 |
 
-The connection has this shape. The names in capitals come from the portal's snippet, and this query has not been run:
+Catalog address: `https://catalog.h3-hub.foursquare.com/iceberg`. Earlier monthly releases stay readable as table snapshots; September to December 2026 were among those listed.
+
+The DuckDB equivalent, from the portal's own instructions. It was not run here, because the DuckDB extension could not be downloaded:
 
 ```sql
 INSTALL iceberg; LOAD iceberg;
-CREATE SECRET fsq (TYPE iceberg, TOKEN 'read from the environment, never typed here');
-ATTACH 'WAREHOUSE' AS fsq (TYPE iceberg, SECRET fsq, ENDPOINT 'CATALOG_URL');
+CREATE SECRET fsq (TYPE ICEBERG, TOKEN '<token>');
+ATTACH 'places' AS places (TYPE iceberg, SECRET fsq, ENDPOINT 'https://catalog.h3-hub.foursquare.com/iceberg');
 
-COPY (SELECT * FROM fsq.NAMESPACE.places WHERE country = 'CN')
+COPY (SELECT * EXCLUDE (geom, bbox) FROM places.datasets.places_os WHERE country = 'CN')
   TO 'cn.parquet' (FORMAT parquet, COMPRESSION zstd);
 ```
 
@@ -49,7 +55,7 @@ COPY (SELECT * FROM fsq.NAMESPACE.places WHERE country = 'CN')
 
 ```mermaid
 flowchart LR
-  A[FSQ snapshot<br/>103.6M rows] -->|country = CN| B[cn.parquet<br/>847,656 rows, 59 MB]
+  A[FSQ release<br/>109.6M rows] -->|country = CN| B[cn.parquet<br/>916,246 rows, 64 MB]
   D[Overture boundaries] --> C[Province, city, district]
   B --> C --> E[Coverage tables<br/>and candidate list]
   B --> F[(fsq_place<br/>raw source rows)]
@@ -61,9 +67,9 @@ flowchart LR
 
 | Step asked for | Result |
 |---|---|
-| Connect and query China | 847,656 rows in about 30 seconds, without downloading the 17 GB world file |
-| Restaurants, hotels, other categories | 221,795 restaurants, 115,382 hotels, 5,000+ grocery stores and supermarkets, 296 mosques and prayer rooms |
-| Join with categories | Labels are already on each row. The full Categories table was not in this copy, so the [category map](../tools/foursquare/category_map.csv) was built from the 998 categories used in China |
+| Connect and query China | 916,246 rows in about 30 seconds, without downloading the 11 GB world table |
+| Restaurants, hotels, other categories | 245,305 restaurants, 120,697 hotels, about 6,000 grocery stores and supermarkets, 328 mosques and prayer rooms |
+| Join with categories | Labels are already on each row. The [category map](../tools/foursquare/category_map.csv) to WOZM types was built from the full Categories table |
 | Statistics by province and city | [Coverage report](foursquare-china-coverage.md) |
 | Export CSV and Parquet | [200-row sample](../tools/foursquare/sample/) |
 | Import to PostgreSQL 16 | Done, see below |
@@ -72,10 +78,10 @@ What a row looks like (contacts replaced by flags in the committed sample):
 
 | Name | City | Category | Refreshed | Phone |
 |---|---|---|---|---|
-| 国强手抓（贵宾楼店） | 银川市 | Halal Restaurant | 2024-09-22 | yes |
+| 国强手抓（贵宾楼店） | 银川市 | Halal Restaurant | 2026-05-17 | yes |
 | 品回味清真西北菜餐厅(萧山店) | 杭州市 | Xinjiang Restaurant | 2024-05-17 | no |
 | 伊清园 清真 | 北京市 | BBQ Joint | 2013-06-04 | no |
-| Ariana Restaurant | 义乌 | Afghan Restaurant, Halal Restaurant | 2025-01-12 | no |
+| Ariana Restaurant | 义乌 | Afghan Restaurant, Halal Restaurant | 2026-10-01 | no |
 
 These are leads, not verified halal restaurants.
 
@@ -109,53 +115,58 @@ Keeping raw rows apart from public listings is the main decision. An import can 
 
 ### Rules
 
-- **Categories:** rows carry only the most specific category. Mapping just the parent `Restaurant` ID found 14,933 restaurants in the first test; mapping all 185 restaurant categories found 217,849.
-- **Deduplication:** match on source ID first. Then propose pairs with a similar name within about 200 metres (`pg_trgm` plus distance) and the same phone. The exact-name version found 1,927 pairs. Let a person confirm merges.
+- **Categories:** rows carry only the most specific category. In a test on the February 2025 data, mapping just the parent `Restaurant` ID found 14,933 restaurants, and mapping every restaurant category found 217,849.
+- **Deduplication:** match on source ID first. Then propose pairs with a similar name within about 200 metres (`pg_trgm` plus distance) and the same phone. The exact-name version found 2,017 pairs. Let a person confirm merges.
 - **Closed places:** hide if unclaimed, send to a reviewer if claimed.
 - **Missing places:** mark `missing`, never delete.
+- **Quality flags:** treat as unconfirmed. Send flagged places to a reviewer, do not hide them automatically.
 - **Freshness:** publish only rows refreshed in the last 12 to 24 months at first. Keep the rest hidden as leads.
 - **Owner claims:** set `owner_id` after checking control of the business phone or a license, and list the fields they edit in `locked_fields`. The scripts store this but the claim process itself still has to be built.
-- **Maps:** the index in the schema answered a "restaurants within 1 km" query over 347,567 places in about 1 ms. It uses PostgreSQL's `earthdistance`; PostGIS is the better production choice and was not available to test.
+- **Maps:** the index in the schema answered a "restaurants within 1 km" query over 373,453 places in under 1 ms. It uses PostgreSQL's `earthdistance`; PostGIS is the better production choice and was not available to test.
 - **Attribution:** show "Contains data from Foursquare OS Places" on the site, and publish the NOTICE text with any API or download. Label provinces and cities derived from Overture boundaries as © OpenStreetMap contributors, and have the ODbL effect reviewed before publishing a dataset with them.
 
 ## Keeping it up to date
 
-### Tested: compare full snapshots
+### Step 1: compare full snapshots
 
 [`sync.sql`](../tools/foursquare/sync.sql) loads a China snapshot and writes only the differences.
 
 | Run | Inserted | Changed | Missing | Time |
 |---|---:|---:|---:|---:|
-| 2024-12-03, first load | 840,456 | 0 | 0 | 16 s |
-| 2025-02-06 | 7,522 | 2,270 | 322 | 8 s |
-| 2025-02-06 again | 0 | 0 | 0 | 8 s |
+| 2026-11-17, first load | 912,477 | 0 | 0 | 24 s |
+| 2026-12-17 | 3,886 | 991 | 117 | 9 s |
+| 2026-12-17 again | 0 | 0 | 0 | 9 s |
 
-**Do not use `date_refreshed` to detect changes.** Between these two releases it changed on 769,744 rows (92%), while only 2,270 rows changed in the fields WOZM uses. Foursquare redefined the field in January 2025. The script compares a hash of the content instead.
+A month of change in China is small: about 5,000 rows.
 
-### Delta files
+**Do not use `date_refreshed` to detect changes.** Between these two releases it changed on 25,109 rows, while only 991 rows changed in the fields WOZM uses. The script compares a hash of the content instead.
 
-Since August 2025 Foursquare publishes a file with `fsq_place_id`, `action` and `redirect`. Its [advice](https://docs.foursquare.com/data-products/docs/fsq-os-places-release-notes) is to apply `add`, then `update`, `merge`, `remove`. Delta files could not be tested without a portal token.
+### Step 2: use the delta file to explain what vanished
 
-Deltas have no country column, so they must be joined to our own IDs or to the China extract. China is small enough that comparing full snapshots is simpler. Use deltas for what a comparison cannot show: which place a merged one became.
+The delta file covers the whole world and has no country column: `fsq_place_id`, `action` and `redirect`. For December it lists 3,286,288 updates, 83,885 additions, 88,156 removals and 8,732 merges.
 
-```sql
--- after loading the delta file into fsq_delta
-update fsq_place f
-set source_status = 'merged', merged_into = d.redirect
-from fsq_delta d
-where d.action = 'merge' and d.fsq_place_id = f.fsq_place_id;
-```
+A full comparison already finds additions and changes. What it cannot show is where a vanished place went, and [`apply_deltas.sql`](../tools/foursquare/apply_deltas.sql) adds that. Of the 117 China places that vanished in December:
+
+| Reason | Places | What WOZM does |
+|---|---:|---|
+| Merged into another place | 89 | Link the listing to the surviving ID |
+| Listed as updated, not removed | 24 | Mark missing. Probably no longer coded as China; not checked |
+| Removed | 4 | Mark missing |
+
+After the merges, 18 surviving places had two WOZM listings. Those go to a person.
+
+Foursquare's own [advice](https://docs.foursquare.com/data-products/docs/fsq-os-places-release-notes) for applying deltas alone is `add`, `update`, `merge`, `remove`. That is unnecessary for a country this small.
 
 ### Monthly job
 
 1. Extract the China rows of the new release.
 2. Stop if the row count moved more than 5% since last month.
-3. Run `assign_regions.py`, `sync.sql`, then `promote.sql`.
-4. Apply merges from the delta file.
+3. Run `assign_regions.py`, `sync.sql`, `promote.sql`, then `apply_deltas.sql`.
+4. Send double listings to a reviewer.
 5. Send closures of claimed places, and new halal candidates, to reviewers.
 6. Record the release in `source_release`.
 
-A scheduled GitHub Action or a small server is enough. The tested database is 450 MB.
+A scheduled GitHub Action or a small server is enough. The tested database is 516 MB. Check how long a portal token stays valid before relying on a schedule.
 
 ## Run it
 

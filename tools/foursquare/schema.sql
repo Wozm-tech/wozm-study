@@ -25,6 +25,7 @@ create table fsq_place (
   tel              text,
   website          text,
   fsq_category_ids text[] not null default '{}',
+  unresolved_flags text[] not null default '{}', -- closed, duplicate, doesnt_exist ... reported, not confirmed
   date_refreshed   date,
   date_closed      date,
   content_hash     text not null,          -- hash of everything except date_refreshed

@@ -55,8 +55,8 @@ Calls of the same tier add up across endpoints. 50,000 photo calls and 50,000 ti
 | Task | Calls | Cost |
 |---|---:|---:|
 | Test premium fields on 400 China places | 400 Premium | $7.50 |
-| Check all 1,726 halal candidates once | 1,726 Premium | $32.36 |
-| Read all 218,079 not-closed restaurants once | 218,079 Premium | $3,646.19 |
+| Check all 1,959 halal candidates once | 1,959 Premium | $36.73 |
+| Read all 237,657 not-closed restaurants once | 237,657 Premium | $3,939.86 |
 
 The last two are for scale only. Pay-as-you-go customers [may not cache results](https://docs.foursquare.com/fsq-developers-places/reference/usage-guidelines.md), and the [license](https://foursquare.com/legal/terms/apilicenseagreement) grants no right to build a derivative database, so the result could not become WOZM's data.
 

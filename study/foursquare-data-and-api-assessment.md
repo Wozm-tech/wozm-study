@@ -17,10 +17,10 @@
 
 | Source | Status |
 |---|---|
-| Open dataset records | **Tested.** 847,656 China rows from the February 2025 release, extracted and analysed |
+| Open dataset records | **Tested.** 916,246 China rows from the current release (2026-12-17), extracted from the Places Portal and analysed |
 | Dataset schema, prices, API reference, terms | Read on the official sites. Prices, caching rules, API license limits, languages and the Place Match country limit were checked again against the live page text on 2026-12-31; other API details come from page summaries |
 | Live API calls | **Not tested.** The API is reachable but answers `401 Invalid request token` without a key |
-| Current dataset release | **Not tested.** Release `dt=2026-12-17` is listed on Hugging Face, but its files need an approved account; the portal catalog also answers 401 without a token |
+| Categories and delta files | **Tested**, same release |
 
 ## The products
 
@@ -51,21 +51,21 @@ Two things are easy to confuse: the open dataset is a file you own a copy of, an
 
 ## Field comparison
 
-**Open** = free dataset. **Pro / Premium** = API tier. "China fill" is measured on the 847,656 China rows; restaurants are in brackets where counted. Sources: [open schema](https://docs.foursquare.com/data-products/docs/places-os-data-schema), [API response fields](https://docs.foursquare.com/fsq-developers-places/reference/response-fields), [flat-file schema](https://docs.foursquare.com/data-products/docs/places-pro-and-premium).
+**Open** = free dataset. **Pro / Premium** = API tier. "China fill" is measured on the 916,246 China rows; restaurants are in brackets where counted. Sources: [open schema](https://docs.foursquare.com/data-products/docs/places-os-data-schema), [API response fields](https://docs.foursquare.com/fsq-developers-places/reference/response-fields), [flat-file schema](https://docs.foursquare.com/data-products/docs/places-pro-and-premium).
 
 | Field | Open | Pro | Premium | China fill in open data | Notes |
 |---|:---:|:---:|:---:|---|---|
 | Place ID | ✅ | ✅ | ✅ | 100% | `fsq_place_id`. The only API field besides photo IDs that may be stored without limit |
 | Name | ✅ | ✅ | ✅ | 76% contain Chinese (84%) | One name field, no language tag. `name_translated` is in the paid flat file |
-| Category | ✅ | ✅ | ✅ | 90% | Includes Halal Restaurant, Mosque, Prayer Room, Hotel, Grocery Store |
+| Category | ✅ | ✅ | ✅ | 91% | Includes Halal Restaurant, Mosque, Prayer Room, Hotel, Grocery Store |
 | Category hierarchy | ✅ | ✅ | ✅ | with category | Rows carry only the most specific ID |
-| Address | ✅ | ✅ | ✅ | 48% (44%) | Often partial, Chinese or English |
-| Province | ✅ | ✅ | ✅ | 60% | `region`, 4,160 spellings. Derive from coordinates instead |
-| City | ✅ | ✅ | ✅ | 71% | `locality`, mixed cities and districts |
+| Address | ✅ | ✅ | ✅ | 48% (46%) | Often partial, Chinese or English |
+| Province | ✅ | ✅ | ✅ | 62% | `region`, 4,267 spellings. Derive from coordinates instead |
+| City | ✅ | ✅ | ✅ | 73% | `locality`, mixed cities and districts |
 | District | ❌ | ❌ | ❌ | none | No dedicated field. `admin_region` is empty for China. 94% can be derived |
-| Latitude / longitude | ✅ | ✅ | ✅ | 100% | Some wrong, coordinate system not stated |
-| Telephone | ✅ | ✅ | ✅ | 23% (24%) | |
-| Email | ✅ | ✅ | ✅ | 0.5% (0.2%) | |
+| Latitude / longitude | ✅ | ✅ | ✅ | 99.99% | Documented as WGS-84. Some are wrong, and some China points may use the Chinese GCJ-02 offset |
+| Telephone | ✅ | ✅ | ✅ | 22% (22%) | |
+| Email | ✅ | ✅ | ✅ | 0.5% (0.1%) | |
 | Website | ✅ | ✅ | ✅ | 7% (7%) | |
 | WeChat | ❌ | ❌ | ❌ | none | In no Foursquare product |
 | Social media | ✅ | ✅ | ✅ | 2–4% | Facebook, Instagram and Twitter only |
@@ -79,9 +79,9 @@ Two things are easy to confuse: the open dataset is a file you own a copy of, an
 | Popularity | ❌ | ❌ | ✅ | none | 0 to 1, from foot traffic |
 | Attributes | ❌ | ❌ | ✅ | none | Reservations, parking, wifi and similar. No halal attribute found |
 | Place actions | ❌ | ❌ | ✅ | none | Delivery and reservation links |
-| Closed status | ✅ | ✅ | ✅ | 1.8% closed | `date_closed` |
-| Last refreshed | ✅ | ✅ | ✅ | 99.99% | `date_refreshed`. Its meaning changed in January 2025 |
-| Quality flags | ✅ | ✅ | ✅ | not in the tested release | `unresolved_flags`, since June 2025 |
+| Closed status | ✅ | ✅ | ✅ | 2.5% closed | `date_closed` |
+| Last refreshed | ✅ | ✅ | ✅ | 100% | `date_refreshed`. Its meaning changed in January 2025 |
+| Quality flags | ✅ | ✅ | ✅ | 0.4% flagged | `unresolved_flags`, unconfirmed reports |
 | Chains, parent place | ❌ | ✅ | ✅ | none | |
 
 ### Can WOZM store, show and redistribute it?
@@ -151,9 +151,9 @@ Run the third call on 200 random China restaurants and 200 candidates. That is 4
 |---|---|
 | A map that is not empty in Shanghai, Guangdong and Beijing | Yes, after filtering old records |
 | A map that is not empty in Ningxia, Gansu, Qinghai, Xinjiang | No |
-| Contacting owners | Partly. A quarter of restaurants have a phone |
-| Halal discovery | A starting list of 1,726 leads |
-| Mosques | A starting list of 296 mosques and prayer rooms, clearly incomplete |
+| Contacting owners | Partly. 22% of restaurants have a phone |
+| Halal discovery | A starting list of 1,959 leads |
+| Mosques | A starting list of 328 mosques and prayer rooms, clearly incomplete |
 | Hours, menus, photos | No |
 
 Overture Maps is worth a second look as a companion source: its December 2026 release has 173,376 China places, 113,606 of them from Meta, under permissive licenses and with no sign-up. Compare it with the Foursquare rows before choosing.
