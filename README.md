@@ -40,6 +40,15 @@ Businesses should be able to create and maintain a basic listing through a self-
 - Treat China-specific legal, platform, mapping, data, and religious-content requirements as launch blockers to review with qualified local counsel.
 - Keep the platform modular so that additional countries and languages can be considered later.
 
+## Foursquare research
+
+- [Data and API assessment](study/foursquare-data-and-api-assessment.md)
+- [China coverage](study/foursquare-china-coverage.md)
+- [Data extraction plan](study/foursquare-data-extraction-plan.md)
+- [API pricing](study/foursquare-api-pricing.md)
+- [Fork notes](study/foursquare-fork-notes.md)
+- [Research scripts, coverage tables and a small data sample](tools/foursquare/README.md) (not application code)
+
 ## Current status
 
 This repository records the initial concept and research direction. It is not a production specification, legal opinion, or confirmation that any external dataset is complete or approved for use. Research findings and source terms must be revalidated before implementation.
