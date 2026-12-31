@@ -10,6 +10,7 @@ This folder contains the initial product study for WOZM.
 | [Ten product opportunities](ten-product-opportunities.md) | Ten possible modules that can serve Muslim life in China |
 | [Open data strategy](open-data-strategy.md) | Data sources, licensing, provenance, API, and community contributions |
 | [Competitive landscape](competitive-landscape.md) | Initial competitor and reference-product landscape |
+| [Competitor research](competitors.md) | Sourced comparison matrix, competitor profiles, and the 10 most important opportunities |
 | [Trust, legal, and data governance](trust-legal-and-data-governance.md) | Verification, privacy, moderation, and China-specific review areas |
 | [Roadmap](roadmap.md) | Suggested phases from discovery to a public data platform |
 
