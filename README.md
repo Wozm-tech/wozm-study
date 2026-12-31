@@ -30,7 +30,6 @@ Businesses should be able to create and maintain a basic listing through a self-
 ## Repository structure
 
 - `study/` — product research, concept, competitive landscape, open-data strategy, trust principles, and roadmap.
-  - [Competitor research](study/competitors.md) — comparison matrix, competitor profiles, and the 10 most important opportunities.
 
 ## Important principles
 
@@ -42,5 +41,7 @@ Businesses should be able to create and maintain a basic listing through a self-
 - Keep the platform modular so that additional countries and languages can be considered later.
 
 ## Current status
+
+Competitor research is complete: see the [comparison matrix, competitor profiles, and 10 most important opportunities](study/competitors.md).
 
 This repository records the initial concept and research direction. It is not a production specification, legal opinion, or confirmation that any external dataset is complete or approved for use. Research findings and source terms must be revalidated before implementation.
