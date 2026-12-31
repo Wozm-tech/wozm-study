@@ -1,6 +1,6 @@
 # Foursquare Places API Pricing
 
-**Price page:** [foursquare.com/pricing](https://foursquare.com/pricing/), copy dated 2026-12-30, read 2026-12-31  
+**Price page:** [foursquare.com/pricing](https://foursquare.com/pricing/), live page checked 2026-12-31  
 **Currency:** US dollars, before tax  
 **Related:** [assessment](foursquare-data-and-api-assessment.md)
 

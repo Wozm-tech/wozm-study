@@ -18,9 +18,9 @@
 | Source | Status |
 |---|---|
 | Open dataset records | **Tested.** 847,656 China rows from the February 2025 release, extracted and analysed |
-| Dataset schema, prices, API reference, terms | Read on the official sites through a page-reading tool that returns summaries, some from copies a few days or weeks old. Recheck exact wording before signing anything |
-| Live API calls | **Not tested.** No API key was available, and this environment's network blocks `places-api.foursquare.com` |
-| Current dataset release | **Not tested.** Needs a Places Portal token or an approved Hugging Face account |
+| Dataset schema, prices, API reference, terms | Read on the official sites. Prices, caching rules, API license limits, languages and the Place Match country limit were checked again against the live page text on 2026-12-31; other API details come from page summaries |
+| Live API calls | **Not tested.** The API is reachable but answers `401 Invalid request token` without a key |
+| Current dataset release | **Not tested.** Release `dt=2026-12-17` is listed on Hugging Face, but its files need an approved account; the portal catalog also answers 401 without a token |
 
 ## The products
 
