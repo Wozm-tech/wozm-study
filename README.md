@@ -30,6 +30,15 @@ Businesses should be able to create and maintain a basic listing through a self-
 ## Repository structure
 
 - `study/` — product research, concept, competitive landscape, open-data strategy, trust principles, and roadmap.
+- `tools/foursquare/` — research scripts, coverage tables, and a small data sample. Not application code.
+
+### Foursquare research
+
+- [Data and API assessment](study/foursquare-data-and-api-assessment.md)
+- [China coverage](study/foursquare-china-coverage.md)
+- [Data extraction plan](study/foursquare-data-extraction-plan.md)
+- [API pricing](study/foursquare-api-pricing.md)
+- [Fork notes](study/foursquare-fork-notes.md)
 
 ## Important principles
 
